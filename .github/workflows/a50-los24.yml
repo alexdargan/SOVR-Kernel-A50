@@ -1,0 +1,42 @@
+name: Build A50 LOS24 (A11 AOSP R26P0)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: A11 AOSP (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: clean
+            args: "--automated --device a50 --variant aosp --android 11"
+          - label: ksu
+            args: "--automated --device a50 --variant aosp --android 11 --ksu"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y bzip2 lib32stdc++6 libc6-dev-i386 jq && (sudo apt-get install -y libncurses5 || sudo apt-get install -y libncurses6 libncurses-dev || true)
+      - name: Build SOVR A11 AOSP
+        run: |
+          set -eo pipefail
+          ./build.sh ${{ matrix.args }}
+      - name: Verify config and stage artifacts
+        run: |
+          set -eo pipefail
+          mkdir -p release
+          find . -maxdepth 2 -type f ! -path "./release/*" \( -iname "SOVR-Kernel-*.zip" -o -iname "Mint-*.zip" \) -exec cp -f {} release/ \;
+          [ -f tools/make/boot.img ] && cp -f tools/make/boot.img release/boot-${{ matrix.label }}.img || true
+          [ -f .config ] && cp -f .config release/kernel_config_a50_a11_aosp_${{ matrix.label }}.txt || true
+          [ -f .config ] && grep -E "^CONFIG_(MALI_BIFROST_R26P0_R|EROFS_FS|CGROUP_BPF|BPF_SYSCALL|BPF_JIT|TMPFS_XATTR|LRU_GEN|ALWAYS_ENFORCE|SECURITY_DEFEX|KSU|KSU_SUSFS|ZRAM_DEF_COMP_ZSTD|DEFAULT_TCP_CONG)=" .config || true
+          ls -lh release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sovr-a50-a11-aosp-${{ matrix.label }}
+          path: release/
+          if-no-files-found: error
