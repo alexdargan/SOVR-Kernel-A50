@@ -21,7 +21,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y bzip2 lib32stdc++6 libc6-dev-i386 jq && (sudo apt-get install -y libncurses5 || sudo apt-get install -y libncurses6 libncurses-dev || true)
+        run: sudo apt-get update && sudo apt-get install -y bzip2 zstd lib32stdc++6 libc6-dev-i386 jq gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi && (sudo apt-get install -y libncurses5 || sudo apt-get install -y libncurses6 libncurses-dev || true)
+      - name: Setup Neutron Clang
+        run: |
+          set -eo pipefail
+          mkdir -p "$HOME/toolchains/neutron-clang"
+          cd "$HOME/toolchains/neutron-clang"
+          curl -sSL "https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman" -o antman
+          chmod +x antman
+          ./antman -S
+          ./antman --patch=glibc || true
+          ./bin/clang --version | head -n 1
       - name: Build SOVR A11 AOSP
         run: |
           set -eo pipefail
