@@ -44,6 +44,16 @@ static int root_wait;
 
 dev_t ROOT_DEV;
 
+#ifdef CONFIG_ANDROID_SAR_RAMDISK
+static int __initdata android_bootmode;
+extern int mount_sar_ramdisk(char*);
+static int __init android_bootmode_setup(char *str) {
+	android_bootmode = simple_strtol(str, NULL, 0);
+	return 1;
+}
+__setup("bootmode=", android_bootmode_setup);
+#endif
+
 static int __init load_ramdisk(char *str)
 {
 	rd_doload = simple_strtol(str,NULL,0) & 3;
@@ -567,6 +577,20 @@ void __init prepare_namespace(void)
 
 	md_run_setup();
 
+	#ifdef CONFIG_ANDROID_SAR_RAMDISK
+	if (android_bootmode != 2) {
+		dev_t android_bootpart;
+		printk(KERN_INFO "Waiting for root device %s...\n", CONFIG_ANDROID_BOOT_PARTITION);
+		while (driver_probe_done() != 0 || (android_bootpart = name_to_dev_t(CONFIG_ANDROID_BOOT_PARTITION)) == 0)
+			msleep(5);
+		async_synchronize_full();
+		create_dev("/dev/android_boot", android_bootpart);
+		if (mount_sar_ramdisk("/dev/android_boot")) {
+			ROOT_DEV = Root_RAM0;
+			return;
+		}
+	}
+#endif
 	if (saved_root_name[0]) {
 		root_device_name = saved_root_name;
 		if (!strncmp(root_device_name, "mtd", 3) ||
