@@ -987,7 +987,7 @@ static int kbase_pm_shaders_update_state(struct kbase_device *kbdev)
 				kbase_pm_invoke(kbdev, KBASE_PM_CORE_SHADER,
 						backend->shaders_avail, ACTION_PWRON);
 
-				if (backend->pm_current_policy->handle_event)
+				if (backend->pm_current_policy && backend->pm_current_policy->handle_event)
 					backend->pm_current_policy->handle_event(kbdev,
 						KBASE_PM_POLICY_EVENT_POWER_ON);
 
@@ -1014,7 +1014,7 @@ static int kbase_pm_shaders_update_state(struct kbase_device *kbdev)
 			backend->shaders_desired_mask =
 				kbase_pm_ca_get_core_mask(kbdev);
 
-			if (backend->pm_current_policy->handle_event)
+			if (backend->pm_current_policy && backend->pm_current_policy->handle_event)
 				backend->pm_current_policy->handle_event(kbdev,
 					KBASE_PM_POLICY_EVENT_IDLE);
 
@@ -1097,14 +1097,14 @@ static int kbase_pm_shaders_update_state(struct kbase_device *kbdev)
 			}
 
 			if (backend->shaders_desired) {
-				if (backend->pm_current_policy->handle_event)
+				if (backend->pm_current_policy && backend->pm_current_policy->handle_event)
 					backend->pm_current_policy->handle_event(kbdev,
 						KBASE_PM_POLICY_EVENT_TIMER_HIT);
 
 				stt->remaining_ticks = 0;
 				backend->shaders_state = KBASE_SHADERS_ON_CORESTACK_ON_RECHECK;
 			} else if (stt->remaining_ticks == 0) {
-				if (backend->pm_current_policy->handle_event)
+				if (backend->pm_current_policy && backend->pm_current_policy->handle_event)
 					backend->pm_current_policy->handle_event(kbdev,
 						KBASE_PM_POLICY_EVENT_TIMER_MISS);
 
