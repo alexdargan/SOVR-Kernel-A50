@@ -43,7 +43,7 @@ jobs:
           find . -maxdepth 2 -type f ! -path "./release/*" \( -iname "SOVR-Kernel-*.zip" -o -iname "Mint-*.zip" \) -exec cp -f {} release/ \;
           [ -f tools/make/boot.img ] && cp -f tools/make/boot.img release/boot-${{ matrix.label }}.img || true
           [ -f .config ] && cp -f .config release/kernel_config_a50_a11_aosp_${{ matrix.label }}.txt || true
-          [ -f .config ] && grep -E "^CONFIG_(MALI_BIFROST_R26P0_R|EROFS_FS|CGROUP_BPF|BPF_SYSCALL|BPF_JIT|TMPFS_XATTR|LRU_GEN|ALWAYS_ENFORCE|SECURITY_DEFEX|KSU|KSU_SUSFS|ZRAM_DEF_COMP_ZSTD|DEFAULT_TCP_CONG)=" .config || true
+          [ -f .config ] && grep -E "^CONFIG_(MALI_BIFROST_R26P0_R|EROFS_FS|CGROUP_BPF|BPF_SYSCALL|BPF_JIT|TMPFS_XATTR|ANDROID_SAR_RAMDISK|ANDROID_BOOT_PARTITION|INITRAMFS_SKIP|LRU_GEN|ALWAYS_ENFORCE|SECURITY_DEFEX|KSU|KSU_SUSFS|ZRAM_DEF_COMP_ZSTD|DEFAULT_TCP_CONG)=" .config || true
           ls -lh release/
       - uses: actions/upload-artifact@v4
         with:
